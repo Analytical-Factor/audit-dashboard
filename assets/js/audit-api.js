@@ -22,6 +22,9 @@
     }
     const configuredBase = window.auditDashboardConfig?.apiBaseUrl;
     if (!configuredBase) throw new Error("Audit Dashboard API URL is not configured.");
+    if (/^https:\/\//i.test(configuredBase)) {
+      return `${window.location.origin}/api${path}`;
+    }
     return `${configuredBase.replace(/\/$/, "")}${path}`;
   }
 
