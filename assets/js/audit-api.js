@@ -22,6 +22,9 @@
     }
     const configuredBase = window.auditDashboardConfig?.apiBaseUrl;
     if (!configuredBase) throw new Error("Audit Dashboard API URL is not configured.");
+    if (/^https:\/\//i.test(configuredBase)) {
+      return `${window.location.origin}/api${path}`;
+    }
     return `${configuredBase.replace(/\/$/, "")}${path}`;
   }
 
@@ -101,7 +104,9 @@
       credentials: "include",
       headers
     });
-    if (response.ok) return response.json();
+    if (response.ok) {
+      return response.json();
+    }
 
     const message = await parseError(response);
     const tokenRejected = response.status === 401 ||
@@ -351,6 +356,13 @@
     });
   }
 
+  async function loadOverrideReportData() {
+    return request(
+      "/api/planning/audit-dashboard/afdp-override-report-data",
+      { method: "POST" }
+    );
+  }
+
   window.AuditDashboardApi = {
     clearSession,
     ensureMonths,
@@ -358,6 +370,7 @@
     hasSession,
     loadAvailableMonths,
     loadDashboardData,
+    loadOverrideReportData,
     login,
     logout
   };
